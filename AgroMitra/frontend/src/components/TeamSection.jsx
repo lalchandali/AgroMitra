@@ -2,6 +2,8 @@ import lalchand from '../assets/lalchand.png'
 import ashraful from '../assets/ashraful.png'
 import shakil from '../assets/shakil.jpeg'
 import adit from '../assets/adit.jpeg'
+import annika from '../assets/annika.jpeg'
+import zahedul from '../assets/zahedul.jpeg'
 
 
 

@@ -25,7 +25,7 @@ export default function TeamSection() {
         {
             name: 'Md Shakil khan',
             role: 'Developer & Researcher',
-            details: 'Full-stack development · AI/ML integration · React + FastAPI',
+            details: 'Developer & Researcher',
             skills: ["React", "FastAPI", "Python"],
             github: "#",
             linkedin: "#",
@@ -35,7 +35,7 @@ export default function TeamSection() {
         {
             name: 'Adit Arabi',
             role: 'Developer & Researcher',
-            details: 'Full-stack development · AI/ML integration · React + FastAPI',
+            details: 'Developer & Researcher',
             skills: ["React", "FastAPI"],
             github: "#",
             linkedin: "#",
@@ -45,7 +45,7 @@ export default function TeamSection() {
         {
             name: 'Most. Annika Parvin',
             role: 'Developer & Researcher',
-            details: 'Full-stack development · AI/ML integration · React + FastAPI',
+            details: 'Developer & Researcher',
             skills: ["React", "FastAPI"],
             github: "#",
             linkedin: "#",
@@ -55,7 +55,7 @@ export default function TeamSection() {
         {
             name: 'Md Zahedul Islam',
             role: 'Developer & Researcher',
-            details: 'Full-stack development · AI/ML integration · React + FastAPI',
+            details: 'Developer & Researcher',
             skills: ["React", "FastAPI"],
             github: "#",
             linkedin: "#",

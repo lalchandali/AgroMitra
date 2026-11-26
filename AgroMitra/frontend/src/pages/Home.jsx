@@ -923,7 +923,6 @@ const Home = () => {
           )}
         </div>
       </section>
-
       {/* ===== TEAM ===== */}
       <TeamSection />
 

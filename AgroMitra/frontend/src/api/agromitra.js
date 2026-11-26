@@ -220,6 +220,7 @@ export const getMarketPrices = (cropName = null, district = null) => {
   if (district) params.district  = district
   return API.get('/api/v1/market/prices', { params })
 }
+export const getLiveMarketFeed = () => API.get('/api/v1/market/live-feed')
 
 // ── Reviews ──────────────────────────────────────────────────
 export const createReview = (payload) => API.post('/api/v1/reviews/', payload)

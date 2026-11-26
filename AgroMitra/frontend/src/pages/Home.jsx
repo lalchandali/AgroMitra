@@ -7,7 +7,7 @@ import {
   YAxis,
   Tooltip
 } from "recharts"
-import { getPricePrediction, getDemandForecast, getWeatherAlert, getSowingCalendar, getMarketPrices, getFeaturedTestimonials, submitTestimonial, getMyTestimonial, getStoredUser, resolveImageUrl } from '../api/agromitra'
+import { getPricePrediction, getDemandForecast, getWeatherAlert, getSowingCalendar, getMarketPrices, getLiveMarketFeed, getFeaturedTestimonials, submitTestimonial, getMyTestimonial, getStoredUser, resolveImageUrl } from '../api/agromitra'
 import ModelDisclosure from '../components/ModelDisclosure'
 import toast from 'react-hot-toast'
 import TeamSection from '../components/TeamSection';
@@ -101,6 +101,9 @@ const Home = () => {
   const [demoLoading, setDemoLoading] = useState(false)
   const [demoData, setDemoData] = useState(null)
   const [demoError, setDemoError] = useState(false)
+  const [liveFeed, setLiveFeed] = useState(null)
+  const [liveFeedLoading, setLiveFeedLoading] = useState(true)
+  const [liveFeedError, setLiveFeedError] = useState(false)
 
   // ── Weather alert ────────────────────────────────────────────
   const [weatherDistrict, setWeatherDistrict] = useState('Dhaka')
@@ -147,6 +150,28 @@ const Home = () => {
       .finally(() => { if (!cancelled) setDemoLoading(false) })
     return () => { cancelled = true }
   }, [demoCrop, demoDistrict])
+
+  // Refresh the public DAM headline ticker every five minutes.
+  useEffect(() => {
+    let cancelled = false
+    const refreshLiveFeed = () => {
+      getLiveMarketFeed()
+        .then(res => {
+          if (cancelled) return
+          setLiveFeed(res.data)
+          setLiveFeedError(false)
+        })
+        .catch(() => { if (!cancelled) setLiveFeedError(true) })
+        .finally(() => { if (!cancelled) setLiveFeedLoading(false) })
+    }
+
+    refreshLiveFeed()
+    const timer = window.setInterval(refreshLiveFeed, 5 * 60 * 1000)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+    }
+  }, [])
 
   // ── Fetch weather alert whenever the chosen district changes ──
   useEffect(() => {
@@ -334,8 +359,8 @@ const Home = () => {
       <div className="am-section am-reveal">
         <div className="am-section-head">
           <div className="am-section-eyebrow">See it in action</div>
-          <h2>Live price and demand estimates</h2>
-          <p className="am-section-sub">Pick a crop and district to see available forecasts, fallback behavior, and model details.</p>
+          <h2>Live market ticker, price and demand estimates</h2>
+          <p className="am-section-sub">The official DAM ticker refreshes every five minutes; forecasts use the available history and trained models.</p>
         </div>
 
         <div className="am-demo">
@@ -476,6 +501,48 @@ const Home = () => {
               />
             </div>
           )}
+
+          <div className="am-demo-live-feed" aria-live="polite">
+            <div className="am-demo-live-feed-head">
+              <div>
+                <strong>Official DAM market ticker</strong>
+                <p className="am-demo-card-meta">
+                  {liveFeed?.source || 'Bangladesh Department of Agricultural Marketing'}
+                  {liveFeed?.fetched_at && ` · Checked ${new Intl.DateTimeFormat('en-BD', {
+                    dateStyle: 'medium', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Dhaka',
+                  }).format(new Date(liveFeed.fetched_at))} Bangladesh time`}
+                </p>
+              </div>
+              <span className={`badge ${liveFeed?.stale || liveFeedError ? 'badge-orange' : 'badge-green'}`}>
+                {liveFeed?.stale || liveFeedError ? 'Showing last available data' : liveFeed ? 'Connected' : 'Connecting'}
+              </span>
+            </div>
+
+            {liveFeedLoading && !liveFeed && <p className="am-demo-card-meta">Connecting to DAM…</p>}
+            {liveFeedError && !liveFeed && <p className="am-demo-card-meta">DAM is temporarily unavailable. The live ticker will retry automatically.</p>}
+            {liveFeed?.items?.length > 0 && (
+              <div className="table-container">
+                <table>
+                  <thead>
+                    <tr><th>Commodity</th><th>DAM ticker range</th><th>Change</th></tr>
+                  </thead>
+                  <tbody>
+                    {liveFeed.items.map(item => (
+                      <tr key={item.commodity}>
+                        <td><strong>{item.commodity}</strong></td>
+                        <td>৳{item.min_price.toLocaleString()} – ৳{item.max_price.toLocaleString()}</td>
+                        <td>{item.change_pct == null ? '—' : `${item.change_pct > 0 ? '+' : ''}${item.change_pct.toFixed(2)}%`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="am-demo-card-meta am-demo-live-feed-note">
+              {liveFeed?.scope_note || 'This official ticker does not specify market, price type, or unit. Treat it as a headline snapshot, not a district-specific transaction price. DAM publishes daily; five-minute checks display updates when DAM posts them.'}
+              {' '}<a href={liveFeed?.source_url || 'https://market.dam.gov.bd/?L=E'} target="_blank" rel="noreferrer">Open DAM source</a>
+            </p>
+          </div>
         </div>
       </div>
 
@@ -622,9 +689,9 @@ const Home = () => {
       {/* 2. REAL-TIME MARKET PRICE — live from our backend (per-kg converted to per-maund) */}
       <section className="am-section">
         <div className="am-section-head">
-          <span className="am-section-eyebrow">Live Updates</span>
+          <span className="am-section-eyebrow">Saved Market Data</span>
           <h2>📊 Current Market Rates (Today's Wholesale Prices)</h2>
-          <p className="am-section-sub">Check live prices from nearby markets to ensure fair value for your produce.</p>
+          <p className="am-section-sub">These rates come from AgroMitra's imported price history and update when new data is added. See the official DAM ticker above for its current headline prices.</p>
         </div>
 
         {marketLoading && (
@@ -647,7 +714,7 @@ const Home = () => {
                   <th>District</th>
                   <th>Price (per Maund)</th>
                   <th>Price Range</th>
-                  <th>Market Status</th>
+                  <th>Range Signal</th>
                 </tr>
               </thead>
               <tbody>

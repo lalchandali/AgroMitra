@@ -1873,6 +1873,50 @@ tbody td {
   margin-top: 8px;
 }
 
+.am-demo-live-feed {
+  margin-top: 28px;
+  padding: 22px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: var(--radius-sm);
+}
+
+.am-demo-live-feed-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.am-demo-live-feed-head .am-demo-card-meta {
+  margin: 5px 0 0;
+}
+
+.am-demo-live-feed .table-container {
+  margin: 0;
+}
+
+.am-demo-live-feed-note {
+  margin: 14px 0 0;
+  line-height: 1.6;
+}
+
+.am-demo-live-feed-note a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .am-demo-live-feed {
+    padding: 16px;
+  }
+
+  .am-demo-live-feed-head {
+    flex-direction: column;
+  }
+}
+
 .am-demo-up {
   color: #2E7D32;
   font-weight: 700;
@@ -6945,6 +6989,7 @@ body.dark-mode .am-home .am-feature,
 body.dark-mode .am-home .am-demo,
 body.dark-mode .am-home .am-weather-panel,
 body.dark-mode .am-home .am-demo-card,
+body.dark-mode .am-home .am-demo-live-feed,
 body.dark-mode .am-home .am-flip-front,
 body.dark-mode .am-home .am-flip-back,
 body.dark-mode .am-home .card,

@@ -42,13 +42,14 @@ import requests
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ai_models'))
 import inference as ai_inference  # noqa: E402 — real trained model inference (Prophet+XGBoost, LSTM)
+from backend.market_feed import get_live_dam_feed  # noqa: E402
 
 warnings.filterwarnings('ignore')
 logger = logging.getLogger(__name__)
@@ -987,6 +988,21 @@ async def get_districts():
 
 
 # ── Market Prices (Current) ──────────────────────────────────
+@app.get("/api/v1/market/live-feed", tags=["Market"])
+def get_live_market_feed(response: Response):
+    """Return the cached public DAM ticker, refreshing it every five minutes."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return get_live_dam_feed()
+    except (requests.RequestException, ValueError) as error:
+        logger.warning("DAM live market ticker is unavailable: %s", error)
+        raise HTTPException(
+            status_code=503,
+            detail="The official DAM price ticker is temporarily unavailable.",
+            headers={"Cache-Control": "no-store"},
+        ) from error
+
+
 @app.get("/api/v1/market/prices", tags=["Market"])
 async def get_market_prices(
     crop_name: Optional[str] = None,

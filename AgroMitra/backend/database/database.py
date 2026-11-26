@@ -17,13 +17,13 @@ from sqlalchemy.orm import sessionmaker
 # ============================================================
 # DATABASE URL — PostgreSQL connection string
 # ============================================================
-# Format: postgresql://username:password@host:port/database_name
+# Format: postgresql+psycopg2://username:password@host:port/database_name
 #
 # ⚠️ কোনো real password এখানে hardcode করা হয় না। DATABASE_URL
 # অবশ্যই .env ফাইলে (বা environment variable হিসেবে) সেট করতে হবে।
 # Local dev-এর জন্য backend/.env ফাইলে এভাবে লিখো:
-#   DATABASE_URL=postgresql://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/agromitra_db
-LOCAL_DEV_FALLBACK_URL = "postgresql://postgres:postgres@localhost:5432/agromitra_db"
+#   DATABASE_URL=postgresql+psycopg2://postgres:YOUR_LOCAL_PASSWORD@localhost:5432/agromitra_db
+LOCAL_DEV_FALLBACK_URL = "postgresql+psycopg2://postgres:postgres@localhost:5432/agromitra_db"
 raw_database_url = os.getenv("DATABASE_URL", "").strip()
 
 PLACEHOLDER_URLS = {
@@ -61,7 +61,12 @@ if (
         )
         DATABASE_URL = LOCAL_DEV_FALLBACK_URL
 else:
-    DATABASE_URL = raw_database_url
+    # Use the installed psycopg2-binary driver for standard PostgreSQL URLs.
+    # Recent SQLAlchemy versions may otherwise select psycopg (v3).
+    if raw_database_url.startswith("postgresql://"):
+        DATABASE_URL = raw_database_url.replace("postgresql://", "postgresql+psycopg2://", 1)
+    else:
+        DATABASE_URL = raw_database_url
 
 # ============================================================
 # Engine তৈরি করো
